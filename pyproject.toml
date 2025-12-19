@@ -1,0 +1,207 @@
+[project]
+name = "smart-camera"
+version = "2.0.0"
+description = "Industrial machine vision application with ML-based image classification"
+authors = [
+    { name = "hasantavision", email = "hello@hasantavision.com" }
+]
+readme = "README.md"
+license = { text = "Proprietary" }
+requires-python = ">=3.11,<3.14"
+keywords = ["machine-vision", "image-classification", "ml", "pyside6", "industrial"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Manufacturing",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+# Runtime Dependencies
+dependencies = [
+    "PySide6>=6.6.0",
+    "opencv-python>=4.8.0",
+    "numpy>=1.24.0,<2",
+    "pymodbus>=3.5.0",
+]
+
+[project.optional-dependencies]
+# Development dependencies
+dev = [
+    "pytest>=7.4.0",
+    "pytest-qt>=4.2.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "mypy>=1.5.0",
+    "pylint>=3.0.0",
+]
+
+# Optional ML stack (Keras 3 + JAX backend)
+ml = [
+    "keras>=3.0.0",
+    "jax",
+    "jaxlib",
+]
+
+# Backwards-compatible alias
+training = [
+    "keras>=3.0.0",
+    "jax",
+    "jaxlib",
+]
+
+# Camera plugin dependencies
+basler = [
+    "pypylon>=2.0.0",
+]
+
+# All optional dependencies
+all = [
+    "smart-camera[dev,basler,training]",
+]
+
+[project.urls]
+Homepage = "https://github.com/mapin-ai/smart-camera"
+Documentation = "https://github.com/mapin-ai/smart-camera/blob/main/README.md"
+Repository = "https://github.com/mapin-ai/smart-camera"
+Issues = "https://github.com/mapin-ai/smart-camera/issues"
+
+[project.scripts]
+smart-camera = "main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+# Black configuration
+[tool.black]
+line-length = 100
+target-version = ["py311", "py312"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+  | \.mypy_cache
+  | \.pytest_cache
+  | \.venv
+  | __pycache__
+  | build
+  | dist
+  | src/ui/generated
+)/
+'''
+
+# Mypy configuration
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+ignore_missing_imports = true
+exclude = [
+    "src/ui/generated/",
+    ".venv/",
+    "build/",
+    "dist/",
+]
+
+# Pytest configuration
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--strict-markers",
+    "--tb=short",
+    "--cov=src",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+]
+
+# Coverage configuration
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/ui/generated/*",
+    "*/__pycache__/*",
+    "*/site-packages/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+
+# Ruff configuration (modern alternative to flake8)
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = [
+    ".git",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist",
+    "src/ui/generated",
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E203",  # whitespace before ':'
+    "E501",  # line too long (handled by black)
+    "W503",  # line break before binary operator
+]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # Unused imports in __init__.py
+"src/ui/generated/*" = ["ALL"]  # Ignore all in generated files
+
+# Pylint configuration
+[tool.pylint.main]
+max-line-length = 100
+disable = [
+    "C0103",  # Invalid name
+    "C0114",  # Missing module docstring
+    "C0115",  # Missing class docstring
+    "C0116",  # Missing function docstring
+    "R0903",  # Too few public methods
+    "R0913",  # Too many arguments
+]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint."MESSAGES CONTROL"]
+extension-pkg-whitelist = "PySide6"
